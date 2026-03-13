@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Connexion — TaskPro{% endblock %}
+{% block extra_head %}
+<style>
+    .auth-bg {
+        background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 30%, #7c3aed 60%, #a78bfa 100%);
+        background-size: 300% 300%;
+        animation: gradient-move 8s ease infinite;
+    }
+    .auth-blob {
+        position: absolute; border-radius: 50%; filter: blur(80px); opacity: .3; pointer-events: none;
+    }
+    .float-card {
+        animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both;
+    }
+</style>
+{% endblock %}
+{% block auth_content %}
+<div class="flex min-h-screen">
+    <!-- ── Left: Brand Panel ── -->
+    <div class="auth-bg relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex lg:w-1/2">
+        <div class="auth-blob h-72 w-72 bg-brand-400" style="top:-5%;left:-10%"></div>
+        <div class="auth-blob h-96 w-96 bg-purple-600" style="bottom:-15%;right:-10%"></div>
+        <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 text-xl font-black backdrop-blur-sm">T</div>
+                <span class="text-2xl font-bold tracking-tight">TaskPro</span>
+            </div>
+            <p class="mt-1 text-sm text-white/60">Gestion de tâches professionnelle</p>
+        </div>
+        <div class="relative z-10">
+            <blockquote class="max-w-md">
+                <p class="text-xl font-light leading-relaxed text-white/90">"La productivité ne consiste pas à être occupé, mais à être efficace."</p>
+                <footer class="mt-4 text-sm text-white/50">— TaskPro, votre assistant de productivité</footer>
+            </blockquote>
+        </div>
+        <div class="relative z-10 flex items-center gap-6 text-sm text-white/40">
+            <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="h-4 w-4"></i> Sécurisé</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="zap" class="h-4 w-4"></i> Rapide</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="sparkles" class="h-4 w-4"></i> Intuitif</span>
+        </div>
+    </div>
+
+    <!-- ── Right: Form ── -->
+    <div class="flex flex-1 items-center justify-center bg-gray-50 px-6 py-12">
+        <div class="float-card w-full max-w-[420px]">
+            <!-- Mobile brand -->
+            <div class="mb-8 text-center lg:hidden">
+                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-xl font-black text-white shadow-lg shadow-brand-200">T</div>
+            </div>
+
+            <div class="mb-8">
+                <h1 class="text-2xl font-bold text-slate-900">Bon retour 👋</h1>
+                <p class="mt-1 text-sm text-slate-500">Connectez-vous pour accéder à votre espace</p>
+            </div>
+
+            {% if erreur %}
+            <div class="mb-5 flex items-center gap-2.5 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600 fade-in">
+                <i data-lucide="alert-circle" class="h-4 w-4 shrink-0"></i> {{ erreur }}
+            </div>
+            {% endif %}
+
+            <form method="POST" class="space-y-5">
+                {% csrf_token %}
+                <div>
+                    <label for="username" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Nom d'utilisateur</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" name="username" id="username" required autofocus placeholder="Votre identifiant"
+                               class="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm shadow-sm transition-all duration-200 placeholder:text-slate-300 focus:border-brand-400 focus:shadow-lg focus:shadow-brand-100 focus:ring-2 focus:ring-brand-100 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label for="password" class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">Mot de passe</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                        <input type="password" name="password" id="password" required placeholder="••••••••"
+                               class="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm shadow-sm transition-all duration-200 placeholder:text-slate-300 focus:border-brand-400 focus:shadow-lg focus:shadow-brand-100 focus:ring-2 focus:ring-brand-100 focus:outline-none">
+                    </div>
+                </div>
+                <button type="submit"
+                        class="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-200 transition-all duration-300 hover:shadow-xl hover:shadow-brand-300 active:scale-[.98]">
+                    <i data-lucide="log-in" class="h-4 w-4 transition-transform group-hover:translate-x-0.5"></i>
+                    Se connecter
+                </button>
+            </form>
+
+            <p class="mt-8 text-center text-sm text-slate-500">
+                Pas encore de compte ?
+                <a href="{% url 'register' %}" class="font-semibold text-brand-600 transition hover:text-brand-700">Créer un compte &rarr;</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Calendrier — TaskPro{% endblock %}
+{% block page_title %}Calendrier{% endblock %}
+{% block content %}
+
+<!-- ── Header ── -->
+<div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <h1 class="text-3xl font-extrabold text-slate-900">Calendrier</h1>
+        <p class="mt-1 text-sm text-slate-500">Vue hebdomadaire de vos tâches</p>
+    </div>
+    <div class="flex items-center gap-2">
+        <a href="{% url 'calendrier' %}?offset={{ offset|add:"-1" }}"
+           class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-slate-300 hover:text-slate-700">
+            <i data-lucide="chevron-left" class="h-4 w-4"></i>
+        </a>
+        <span class="rounded-xl border border-slate-200 bg-white px-5 py-2 text-xs font-bold uppercase tracking-wider text-slate-600 shadow-sm">
+            {{ lundi|date:"d/m" }} — {{ dimanche|date:"d/m/Y" }}
+        </span>
+        <a href="{% url 'calendrier' %}?offset={{ offset|add:"1" }}"
+           class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-slate-300 hover:text-slate-700">
+            <i data-lucide="chevron-right" class="h-4 w-4"></i>
+        </a>
+        {% if offset != 0 %}
+        <a href="{% url 'calendrier' %}"
+           class="rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-brand-200 transition hover:shadow-xl">
+            Aujourd'hui
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ── Calendar Grid ── -->
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7">
+    {% load tz %}
+    {% for jour in jours %}
+    <div class="fade-up flex flex-col rounded-2xl border bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-md
+         {% now 'Y-m-d' as today_str %}{% if jour.date|date:'Y-m-d' == today_str %}border-brand-300 ring-2 ring-brand-100 bg-brand-50/20{% else %}border-slate-100{% endif %}"
+         style="animation-delay:{{ forloop.counter0 }}60ms">
+        <div class="mb-3 text-center">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">{{ jour.date|date:"l"|capfirst }}</div>
+            <div class="mt-0.5 {% now 'Y-m-d' as today_str %}{% if jour.date|date:'Y-m-d' == today_str %}flex mx-auto h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-lg font-black text-white{% else %}text-lg font-bold text-slate-700{% endif %}">{{ jour.date|date:"d" }}</div>
+        </div>
+        {% for t in jour.taches %}
+        <div class="mb-2 rounded-lg px-2.5 py-1.5 transition
+            {% if t.couleur_statut == 'success' %}bg-emerald-50 border-l-[3px] border-emerald-400
+            {% elif t.couleur_statut == 'primary' %}bg-blue-50 border-l-[3px] border-blue-400
+            {% elif t.couleur_statut == 'secondary' %}bg-slate-50 border-l-[3px] border-slate-300
+            {% elif t.couleur_statut == 'danger' %}bg-red-50 border-l-[3px] border-red-400
+            {% else %}bg-amber-50 border-l-[3px] border-amber-400{% endif %}">
+            <div class="text-[12px] font-semibold text-slate-700 truncate">{{ t.titre }}</div>
+            <div class="text-[10px] text-slate-400">{{ t.get_statut_display }}</div>
+        </div>
+        {% empty %}
+        <div class="flex flex-1 items-center justify-center text-xs text-slate-300">—</div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

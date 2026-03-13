@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord — TaskPro{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block content %}
+
+<!-- ── GREETING ── -->
+<div class="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-extrabold text-slate-900 slide-right">
+            Bonjour, <span class="text-gradient">{{ user.username }}</span> 👋
+        </h1>
+        <p class="mt-1 text-sm text-slate-500 slide-right" style="animation-delay:.08s">Voici un aperçu de votre activité</p>
+    </div>
+    <a href="{% url 'ajouter_tache' %}"
+       class="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-200 transition-all duration-300 hover:shadow-xl hover:shadow-brand-300 active:scale-[.98]">
+        <i data-lucide="plus" class="h-4 w-4 transition-transform group-hover:rotate-90"></i> Nouvelle tâche
+    </a>
+</div>
+
+<!-- ── STAT CARDS ── -->
+<div class="mb-10 grid grid-cols-2 gap-5 lg:grid-cols-4">
+    <div class="stat-card fade-up relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-700 to-slate-800 p-6 text-white shadow-xl transition-transform duration-300 hover:-translate-y-1">
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-4xl font-black tracking-tight">{{ total }}</div>
+                <div class="mt-1.5 text-xs font-medium uppercase tracking-wider text-white/60">Total tâches</div>
+            </div>
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10"><i data-lucide="layers" class="h-5 w-5"></i></div>
+        </div>
+    </div>
+    <div class="stat-card fade-up fade-up-d1 relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 p-6 text-white shadow-xl transition-transform duration-300 hover:-translate-y-1">
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-4xl font-black tracking-tight">{{ en_attente }}</div>
+                <div class="mt-1.5 text-xs font-medium uppercase tracking-wider text-white/60">En attente</div>
+            </div>
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10"><i data-lucide="clock" class="h-5 w-5"></i></div>
+        </div>
+    </div>
+    <div class="stat-card fade-up fade-up-d2 relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 p-6 text-white shadow-xl transition-transform duration-300 hover:-translate-y-1">
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-4xl font-black tracking-tight">{{ en_cours }}</div>
+                <div class="mt-1.5 text-xs font-medium uppercase tracking-wider text-white/60">En cours</div>
+            </div>
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10"><i data-lucide="loader" class="h-5 w-5"></i></div>
+        </div>
+    </div>
+    <div class="stat-card fade-up fade-up-d3 relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 p-6 text-white shadow-xl transition-transform duration-300 hover:-translate-y-1">
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-4xl font-black tracking-tight">{{ terminees }}</div>
+                <div class="mt-1.5 text-xs font-medium uppercase tracking-wider text-white/60">Terminées</div>
+            </div>
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10"><i data-lucide="check-circle-2" class="h-5 w-5"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- ── PROGRESS BAR ── -->
+<div class="mb-10 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm fade-up fade-up-d4">
+    <div class="mb-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50">
+                <i data-lucide="trophy" class="h-4 w-4 text-brand-600"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800">Progression globale</h3>
+        </div>
+        <span class="text-xl font-black text-brand-600">{{ progression }}%</span>
+    </div>
+    <div class="h-3 w-full overflow-hidden rounded-full bg-slate-100">
+        <div class="h-full rounded-full bg-gradient-to-r from-brand-500 via-purple-400 to-emerald-400 transition-all duration-1000 ease-out"
+             style="width:{{ progression }}%"></div>
+    </div>
+    <p class="mt-3 text-xs text-slate-400">{{ terminees }} sur {{ total }} tâche{{ total|pluralize }} terminée{{ terminees|pluralize }}</p>
+</div>
+
+<!-- ── KANBAN ── -->
+<div class="mb-6 flex items-center gap-2">
+    <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50">
+        <i data-lucide="columns-3" class="h-4 w-4 text-brand-600"></i>
+    </div>
+    <h3 class="text-sm font-bold text-slate-800">Vue Kanban</h3>
+    <span class="ml-1 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">Glisser-déposer</span>
+</div>
+<div class="grid gap-5 md:grid-cols-3">
+    <!-- En attente -->
+    <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+        <div class="mb-4 flex items-center justify-between">
+            <h4 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                <span class="h-2 w-2 rounded-full bg-slate-400"></span> En attente
+            </h4>
+            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-500">
+                {% for t in taches_recentes %}{% if t.statut == 'en_attente' %}{% with count=forloop.counter %}{% endwith %}{% endif %}{% endfor %}
+            </span>
+        </div>
+        <div class="kanban-col space-y-2.5" data-statut="en_attente" id="col-en_attente">
+            {% for t in taches_recentes %}{% if t.statut == 'en_attente' %}
+            <div class="task-card group rounded-xl border border-slate-100 bg-slate-50/80 p-4 shadow-sm transition hover:border-brand-200 hover:shadow-md" draggable="true" data-id="{{ t.id }}">
+                <div class="mb-1.5 text-[13px] font-semibold text-slate-700">{{ t.titre }}</div>
+                <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                    <i data-lucide="calendar" class="h-3 w-3"></i> {{ t.date_fin|date:"d/m/Y" }}
+                    {% if t.en_retard %}<span class="rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-500">Retard</span>{% endif %}
+                </div>
+            </div>
+            {% endif %}{% endfor %}
+        </div>
+    </div>
+    <!-- En cours -->
+    <div class="rounded-2xl border border-blue-50 bg-white p-5 shadow-sm">
+        <div class="mb-4 flex items-center justify-between">
+            <h4 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-400">
+                <span class="h-2 w-2 rounded-full bg-blue-500"></span> En cours
+            </h4>
+        </div>
+        <div class="kanban-col space-y-2.5" data-statut="en_cours" id="col-en_cours">
+            {% for t in taches_recentes %}{% if t.statut == 'en_cours' %}
+            <div class="task-card group rounded-xl border border-blue-100 bg-blue-50/50 p-4 shadow-sm transition hover:border-blue-200 hover:shadow-md" draggable="true" data-id="{{ t.id }}">
+                <div class="mb-1.5 text-[13px] font-semibold text-slate-700">{{ t.titre }}</div>
+                <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                    <i data-lucide="calendar" class="h-3 w-3"></i> {{ t.date_fin|date:"d/m/Y" }}
+                    {% if t.en_retard %}<span class="rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-500">Retard</span>{% endif %}
+                </div>
+            </div>
+            {% endif %}{% endfor %}
+        </div>
+    </div>
+    <!-- Terminé -->
+    <div class="rounded-2xl border border-emerald-50 bg-white p-5 shadow-sm">
+        <div class="mb-4 flex items-center justify-between">
+            <h4 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400">
+                <span class="h-2 w-2 rounded-full bg-emerald-500"></span> Terminé
+            </h4>
+        </div>
+        <div class="kanban-col space-y-2.5" data-statut="termine" id="col-termine">
+            {% for t in taches_recentes %}{% if t.statut == 'termine' %}
+            <div class="task-card group rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 shadow-sm transition hover:border-emerald-200 hover:shadow-md" draggable="true" data-id="{{ t.id }}">
+                <div class="mb-1.5 text-[13px] font-semibold text-slate-700 line-through decoration-emerald-300">{{ t.titre }}</div>
+                <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                    <i data-lucide="calendar" class="h-3 w-3"></i> {{ t.date_fin|date:"d/m/Y" }}
+                </div>
+            </div>
+            {% endif %}{% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const cols = document.querySelectorAll('.kanban-col');
+    let dragged = null;
+
+    document.querySelectorAll('.task-card').forEach(card => {
+        card.addEventListener('dragstart', e => {
+            dragged = card;
+            card.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        });
+        card.addEventListener('dragend', () => {
+            if (dragged) dragged.classList.remove('dragging');
+            cols.forEach(c => c.classList.remove('drag-over'));
+        });
+    });
+
+    cols.forEach(col => {
+        col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
+        col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
+        col.addEventListener('drop', e => {
+            e.preventDefault();
+            col.classList.remove('drag-over');
+            if (!dragged) return;
+            const newStatut = col.dataset.statut;
+            const taskId = dragged.dataset.id;
+            col.appendChild(dragged);
+            fetch(`/taches/statut/${taskId}/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify({ statut: newStatut })
+            }).then(r => { if (r.ok) location.reload(); });
+        });
+    });
+});
+</script>
+{% endblock %}

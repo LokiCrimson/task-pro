@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load tz %}
+{% block title %}Mes tâches — TaskPro{% endblock %}
+{% block page_title %}Mes tâches{% endblock %}
+{% block content %}
+
+<!-- ── HEADER ── -->
+<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-extrabold text-slate-900">Mes tâches</h1>
+        <p class="mt-1 text-sm text-slate-500">Gérez et suivez toutes vos tâches</p>
+    </div>
+    <a href="{% url 'ajouter_tache' %}"
+       class="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-200 transition-all duration-300 hover:shadow-xl hover:shadow-brand-300 active:scale-[.98]">
+        <i data-lucide="plus" class="h-4 w-4 transition-transform group-hover:rotate-90"></i> Nouvelle tâche
+    </a>
+</div>
+
+<!-- ── FILTERS ── -->
+<div class="mb-6 flex flex-wrap gap-2">
+    <a href="{% url 'liste_taches' %}"
+       class="rounded-full border px-5 py-2 text-xs font-bold uppercase tracking-wide transition-all duration-200
+              {% if not filtre_actif %}border-brand-200 bg-brand-50 text-brand-700 shadow-sm{% else %}border-slate-200 bg-white text-slate-500 hover:border-slate-300{% endif %}">
+        Toutes
+    </a>
+    <a href="{% url 'liste_taches' %}?statut=en_attente"
+       class="inline-flex items-center gap-1.5 rounded-full border px-5 py-2 text-xs font-bold uppercase tracking-wide transition-all duration-200
+              {% if filtre_actif == 'en_attente' %}border-slate-300 bg-slate-700 text-white shadow-sm{% else %}border-slate-200 bg-white text-slate-500 hover:border-slate-300{% endif %}">
+        <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span> En attente
+    </a>
+    <a href="{% url 'liste_taches' %}?statut=en_cours"
+       class="inline-flex items-center gap-1.5 rounded-full border px-5 py-2 text-xs font-bold uppercase tracking-wide transition-all duration-200
+              {% if filtre_actif == 'en_cours' %}border-blue-300 bg-blue-500 text-white shadow-sm{% else %}border-slate-200 bg-white text-slate-500 hover:border-slate-300{% endif %}">
+        <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span> En cours
+    </a>
+    <a href="{% url 'liste_taches' %}?statut=termine"
+       class="inline-flex items-center gap-1.5 rounded-full border px-5 py-2 text-xs font-bold uppercase tracking-wide transition-all duration-200
+              {% if filtre_actif == 'termine' %}border-emerald-300 bg-emerald-500 text-white shadow-sm{% else %}border-slate-200 bg-white text-slate-500 hover:border-slate-300{% endif %}">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Terminé
+    </a>
+</div>
+
+<!-- ── TABLE ── -->
+<div class="rounded-2xl border border-slate-100 bg-white shadow-sm">
+    {% if taches %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead>
+                <tr class="border-b border-slate-50 bg-slate-50/50">
+                    <th class="px-6 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Titre</th>
+                    <th class="px-6 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Statut</th>
+                    <th class="hidden px-6 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 md:table-cell">Début</th>
+                    <th class="hidden px-6 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 md:table-cell">Fin</th>
+                    <th class="hidden px-6 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 lg:table-cell">Durée</th>
+                    <th class="px-6 py-3.5 text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-50">
+                {% for tache in taches %}
+                <tr class="fade-up group transition-colors duration-150 hover:bg-brand-50/30" style="animation-delay:{{ forloop.counter0 }}40ms">
+                    <td class="px-6 py-4">
+                        <div class="font-semibold text-slate-800">{{ tache.titre }}</div>
+                        {% if tache.description %}
+                        <div class="mt-0.5 text-xs text-slate-400">{{ tache.description|truncatewords:12 }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if tache.en_retard %}
+                        <span class="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-2.5 py-1 text-[11px] font-bold text-red-600 ring-1 ring-red-100">
+                            <i data-lucide="alert-triangle" class="h-3 w-3"></i> En retard
+                        </span>
+                        {% elif tache.statut == 'en_attente' %}
+                        <span class="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-500 ring-1 ring-slate-100">
+                            <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span> En attente
+                        </span>
+                        {% elif tache.statut == 'en_cours' %}
+                        <span class="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-600 ring-1 ring-blue-100">
+                            <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span> En cours
+                        </span>
+                        {% elif tache.statut == 'termine' %}
+                        <span class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-600 ring-1 ring-emerald-100">
+                            <i data-lucide="check" class="h-3 w-3"></i> Terminé
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="hidden px-6 py-4 text-xs text-slate-500 md:table-cell">{{ tache.date_debut|date:"d/m/Y" }}</td>
+                    <td class="hidden px-6 py-4 text-xs text-slate-500 md:table-cell">{{ tache.date_fin|date:"d/m/Y" }}</td>
+                    <td class="hidden px-6 py-4 text-xs text-slate-500 lg:table-cell">
+                        <span class="rounded-md bg-slate-50 px-2 py-0.5 font-medium">{{ tache.duree }}j</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center justify-end gap-0.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                            <a href="{% url 'modifier_tache' tache.id %}"
+                               class="rounded-lg p-2 text-slate-400 transition hover:bg-brand-50 hover:text-brand-600" title="Modifier">
+                                <i data-lucide="pencil" class="h-4 w-4"></i>
+                            </a>
+                            <a href="{% url 'supprimer_tache' tache.id %}"
+                               onclick="return confirm('Supprimer « {{ tache.titre }} » ?');"
+                               class="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-500" title="Supprimer">
+                                <i data-lucide="trash-2" class="h-4 w-4"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="px-6 py-20 text-center">
+        <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-50">
+            <i data-lucide="inbox" class="h-7 w-7 text-slate-300"></i>
+        </div>
+        <p class="text-lg font-semibold text-slate-400">Aucune tâche trouvée</p>
+        <p class="mt-1 text-sm text-slate-400">Créez votre première tâche pour commencer</p>
+        <a href="{% url 'ajouter_tache' %}"
+           class="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-brand-200 transition hover:shadow-xl">
+            <i data-lucide="plus" class="h-4 w-4"></i> Créer une tâche
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
